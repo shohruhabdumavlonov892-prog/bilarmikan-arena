@@ -1,0 +1,191 @@
+* {
+  box-sizing: border-box;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+body {
+  margin: 0;
+  padding: 16px;
+  background: radial-gradient(circle at top, #1e293b, #090d16 70%);
+  color: #f8fafc;
+  min-height: 100vh;
+}
+
+.container {
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+.card {
+  background: #141c2f;
+  border: 1px solid #26334d;
+  border-radius: 18px;
+  padding: 18px;
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45);
+}
+
+.hidden {
+  display: none;
+}
+
+.top-badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.14);
+  color: #7dd3fc;
+  margin-bottom: 10px;
+}
+
+h1, h2 {
+  margin: 0 0 6px;
+  font-size: 21px;
+}
+
+.subtitle {
+  margin: 0 0 16px;
+  color: #94a3b8;
+  font-size: 14px;
+}
+
+.peak-tower {
+  background: linear-gradient(180deg, rgba(250, 204, 21, 0.12), rgba(15, 23, 42, 0.95));
+  border: 1px solid #334155;
+  border-radius: 16px;
+  padding: 12px;
+  margin-bottom: 14px;
+}
+
+.peak-header {
+  text-align: center;
+  font-size: 12px;
+  font-weight: 800;
+  color: #facc15;
+  margin-bottom: 10px;
+}
+
+.peak-base {
+  text-align: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: #64748b;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed #334155;
+}
+
+.leaders-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.leader-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #1e293b;
+  border: 1px solid #334155;
+  font-size: 14px;
+}
+
+.leader-item.top-one {
+  background: linear-gradient(90deg, #f59e0b, #facc15);
+  color: #0f172a;
+  font-weight: 800;
+  border: none;
+  transform: scale(1.01);
+}
+
+.btn {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: none;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  margin-top: 10px;
+}
+
+.btn.primary {
+  background: #22c55e;
+  color: #052e16;
+}
+
+.btn.secondary {
+  background: #3b82f6;
+  color: #ffffff;
+}
+
+.btn.outline {
+  background: transparent;
+  color: #e2e8f0;
+  border: 1px solid #3b4b6b;
+}
+
+.label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: #cbd5e1;
+  margin-bottom: 6px;
+}
+
+input[type="text"], select {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid #334155;
+  background: #0b1120;
+  color: #f8fafc;
+  margin-bottom: 8px;
+  font-size: 14px;
+}
+
+.q-block {
+  background: #0b1120;
+  border: 1px solid #24324a;
+  padding: 12px;
+  border-radius: 12px;
+  margin-bottom: 12px;
+}
+
+.option-btn {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 10px 12px;
+  margin-top: 6px;
+  border-radius: 10px;
+  border: 1px solid #334155;
+  background: #131c31;
+  color: #f1f5f9;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.option-btn.selected {
+  background: #2563eb;
+  border-color: #60a5fa;
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.share-box {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid #2b3a55;
+}
+
+.success-text {
+  color: #4ade80;
+  font-weight: 700;
+  margin: 0 0 8px;
+  font-size: 14px;
+}

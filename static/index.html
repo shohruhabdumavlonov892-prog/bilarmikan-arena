@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bilarmikan Arena</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div class="container">
+    <section id="view-arena" class="card hidden">
+      <div class="top-badge">🏔 CHO'QQI REYTINGI</div>
+      <h1 id="arena-title">Sahifa yuklanmoqda...</h1>
+      <p class="subtitle">Kim ko'proq to'g'ri topsa — o'sha eng yuqori cho'qqida!</p>
+
+      <div class="peak-tower">
+        <div class="peak-header">👑 ENG TEPADA</div>
+        <div id="leaders-list" class="leaders-list"></div>
+        <div class="peak-base">PASTKI POG'ONA</div>
+      </div>
+
+      <button id="btn-start-quiz" class="btn primary">Savollarga javob berish</button>
+      <button id="btn-share-arena" class="btn secondary">Do'stlarga ulashish</button>
+      <button id="btn-make-mine" class="btn outline">Endi sen o'zingnikini yarat</button>
+    </section>
+
+    <section id="view-quiz" class="card hidden">
+      <h2>Javoblarni top</h2>
+      <div id="quiz-questions"></div>
+      <button id="btn-submit-quiz" class="btn primary">Natijani tekshirish</button>
+      <button id="btn-back-arena" class="btn outline">Orqaga</button>
+    </section>
+
+    <section id="view-create" class="card hidden">
+      <div class="top-badge">✨ YANGI SAHIFA</div>
+      <h1>O'z cho'qqingni yarat</h1>
+      <p class="subtitle">Savol yoz, 3 ta variant kirit va to'g'ri javobni belgilab ulash.</p>
+
+      <label class="label">Sening isming</label>
+      <input id="owner-name" type="text" placeholder="Masalan: Shohruh" />
+
+      <div id="create-questions"></div>
+      <button id="btn-add-question" class="btn outline">+ Yana savol qo'shish</button>
+      <button id="btn-create-submit" class="btn primary">Havola yaratish</button>
+
+      <div id="created-result" class="share-box hidden">
+        <p class="success-text">Tayyor! Havolani do'stlaringga yubor:</p>
+        <input id="share-link-input" type="text" readonly />
+        <button id="btn-send-telegram" class="btn secondary">Telegramda yuborish</button>
+      </div>
+    </section>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
