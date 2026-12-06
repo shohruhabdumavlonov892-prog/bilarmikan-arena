@@ -2,54 +2,73 @@
 <html lang="uz">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Bilarmikan Arena</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <link rel="stylesheet" href="/static/style.css" />
 </head>
 <body>
-  <div class="container">
-    <section id="view-arena" class="card hidden">
-      <div class="top-badge">🏔 CHO'QQI REYTINGI</div>
-      <h1 id="arena-title">Sahifa yuklanmoqda...</h1>
-      <p class="subtitle">Kim ko'proq to'g'ri topsa — o'sha eng yuqori cho'qqida!</p>
+  <div class="app-shell">
+    <div class="sky-layer" id="skyLayer"></div>
 
-      <div class="peak-tower">
-        <div class="peak-header">👑 ENG TEPADA</div>
-        <div id="leaders-list" class="leaders-list"></div>
-        <div class="peak-base">PASTKI POG'ONA</div>
+    <header class="top-bar">
+      <div class="lang-pill" id="langBtn" title="Tilni almashtirish">🌐 <span id="langLabel">UZ</span></div>
+      <div class="brand-title" id="headerTitle">Bilarmikan Arena</div>
+      <button class="sound-btn" id="soundBtn" type="button" aria-label="Ovoz">🔊</button>
+    </header>
+
+    <main class="stage-wrap">
+      <div class="owner-banner" id="ownerBanner">
+        <span id="ownerText">Shohruhning Arenasi...</span>
       </div>
 
-      <button id="btn-start-quiz" class="btn primary">Savollarga javob berish</button>
-      <button id="btn-share-arena" class="btn secondary">Do'stlarga ulashish</button>
-      <button id="btn-make-mine" class="btn outline">Endi sen o'zingnikini yarat</button>
-    </section>
+      <div class="visual-arena" id="visualArena" title="Kattalashtirish uchun ikki marta bosing">
+        <div class="glow-orb"></div>
+        <div class="arena-badge" id="arenaBadge">🔥 10 SAVOLLIK BELLASHUV</div>
+        <div class="center-trophy" id="centerTrophy">🏆</div>
+        <div class="arena-question-preview" id="arenaQuestionPreview">
+          Do‘stlaring seni qanchalik yaxshi biladi?
+        </div>
 
-    <section id="view-quiz" class="card hidden">
-      <h2>Javoblarni top</h2>
-      <div id="quiz-questions"></div>
-      <button id="btn-submit-quiz" class="btn primary">Natijani tekshirish</button>
-      <button id="btn-back-arena" class="btn outline">Orqaga</button>
-    </section>
+        <div class="zoom-hint" id="zoomHint">
+          Ismlarni ko‘rish uchun ikki marta bos yoki + tugmasini bosing
+        </div>
 
-    <section id="view-create" class="card hidden">
-      <div class="top-badge">✨ YANGI SAHIFA</div>
-      <h1>O'z cho'qqingni yarat</h1>
-      <p class="subtitle">Savol yoz, 3 ta variant kirit va to'g'ri javobni belgilab ulash.</p>
-
-      <label class="label">Sening isming</label>
-      <input id="owner-name" type="text" placeholder="Masalan: Shohruh" />
-
-      <div id="create-questions"></div>
-      <button id="btn-add-question" class="btn outline">+ Yana savol qo'shish</button>
-      <button id="btn-create-submit" class="btn primary">Havola yaratish</button>
-
-      <div id="created-result" class="share-box hidden">
-        <p class="success-text">Tayyor! Havolani do'stlaringga yubor:</p>
-        <input id="share-link-input" type="text" readonly />
-        <button id="btn-send-telegram" class="btn secondary">Telegramda yuborish</button>
+        <div class="zoom-controls">
+          <button type="button" class="zoom-btn" id="zoomInBtn">+</button>
+          <button type="button" class="zoom-btn" id="zoomOutBtn">−</button>
+        </div>
       </div>
-    </section>
+
+      <section class="stats-card">
+        <div class="score-line" id="scoreLine">7/10 to‘g‘ri • 140 ball • #2 o‘rin</div>
+        <div class="activity-note" id="activityNote">
+          Do‘stlaring javoblarini tekshirdi — natijalar yangilandi!
+        </div>
+        <div class="avg-line" id="avgLine">Bu arenada o‘rtacha natija: 6.8/10 (12 kishi)</div>
+
+        <div class="cta-sub" id="ctaSub">Endi o‘zingnikini yarat. Ko‘ramiz, seni kim yaxshiroq biladi 😉</div>
+        <button type="button" class="cta-gold-btn" id="createArenaBtn">
+          <span id="ctaBtnText">Endi sen: arenangni yarat</span> ✨
+        </button>
+
+        <div class="creator-modal" id="creatorBox" hidden>
+          <input type="text" id="customTitleInput" placeholder="Arenang nomi (masalan: Shohruhni kim yaxshi biladi?)" />
+          <input type="text" id="customQuestionInput" placeholder="1-savol (masalan: Mening eng sevimli mashg‘ulotim nima?)" />
+          <div class="creator-actions">
+            <button type="button" class="save-btn" id="saveArenaBtn">Saqlash va ulashish</button>
+            <button type="button" class="cancel-btn" id="cancelArenaBtn">Yopish</button>
+          </div>
+        </div>
+
+        <div class="share-result-box" id="shareBox" hidden>
+          <input type="text" id="shareLinkInput" readonly />
+          <button type="button" class="copy-btn" id="copyLinkBtn">Nusxalash</button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="bot-footer">@sengavamengasavol_bot</footer>
   </div>
 
   <script src="/static/app.js"></script>
