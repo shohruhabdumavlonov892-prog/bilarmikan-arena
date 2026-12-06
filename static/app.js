@@ -7,161 +7,190 @@ if (tg) {
   tg.expand();
 }
 
-const skyLayer = document.getElementById("skyLayer");
-const visualArena = document.getElementById("visualArena");
-const zoomInBtn = document.getElementById("zoomInBtn");
-const zoomOutBtn = document.getElementById("zoomOutBtn");
-const langBtn = document.getElementById("langBtn");
-const langLabel = document.getElementById("langLabel");
-const soundBtn = document.getElementById("soundBtn");
-const createArenaBtn = document.getElementById("createArenaBtn");
-const creatorBox = document.getElementById("creatorBox");
-const cancelArenaBtn = document.getElementById("cancelArenaBtn");
-const saveArenaBtn = document.getElementById("saveArenaBtn");
-const shareBox = document.getElementById("shareBox");
-const shareLinkInput = document.getElementById("shareLinkInput");
-const copyLinkBtn = document.getElementById("copyLinkBtn");
-
-const I18N = {
-  uz: {
-    header: "Bilarmikan Arena",
-    owner: "Shohruhning Arenasi...",
-    badge: "🔥 10 SAVOLLIK BELLASHUV",
-    question: "Do‘stlaring seni qanchalik yaxshi biladi?",
-    hint: "Ismlarni ko‘rish uchun ikki marta bos yoki + tugmasini bosing",
-    score: "7/10 to‘g‘ri • 140 ball • #2 o‘rin",
-    note: "Do‘stlaring javoblarini tekshirdi — natijalar yangilandi!",
-    avg: "Bu arenada o‘rtacha natija: 6.8/10 (12 kishi)",
-    ctaSub: "Endi o‘zingnikini yarat. Ko‘ramiz, seni kim yaxshiroq biladi 😉",
-    ctaBtn: "Endi sen: arenangni yarat",
-    copied: "Nusxalandi!"
+const QUESTIONS = [
+  {
+    emoji: "📚",
+    text: (name) => `Agar bir kunga o‘qituvchi bo‘lsa, ${name}...`,
+    options: [
+      "Uyga vazifa bermaydi",
+      "Hammadan qattiq so‘raydi",
+      "Darsni kinoga aylantiradi",
+      "O‘zi ham darsga kechikadi"
+    ]
   },
-  ru: {
-    header: "Арена Знатоков",
-    owner: "Арена Шохруха...",
-    badge: "🔥 БИТВА ИЗ 10 ВОПРОСОВ",
-    question: "Насколько хорошо тебя знают друзья?",
-    hint: "Нажми дважды или используй + для увеличения",
-    score: "7/10 верно • 140 очков • #2 место",
-    note: "Друзья обновили ответы — баллы пересчитаны!",
-    avg: "Средний результат на арене: 6.8/10 (12 чел.)",
-    ctaSub: "Теперь создай свою. Посмотрим, кто знает тебя лучше 😉",
-    ctaBtn: "Теперь ты: создай свою арену",
-    copied: "Скопировано!"
+  {
+    emoji: "⚡",
+    text: (name) => `Kutilmaganda 100 million so‘m yutib olsa, ${name} birinchi nima qiladi?`,
+    options: [
+      "Do‘stlarga ziyofat beradi",
+      "Yarmini jamg‘aradi",
+      "Yangi texnika oladi",
+      "Hamma gapni sir tutadi"
+    ]
+  },
+  {
+    emoji: "🌙",
+    text: (name) => `Tungi soat 3:00 da uxlamay o‘tirgan bo‘lsa, ${name} nimadir qilyapti?`,
+    options: [
+      "Yangi loyiha yoki kod yozadi",
+      "Kino yoki futbol ko‘radi",
+      "Choy ichib xayol suradi",
+      "Ertaga reja tuzadi"
+    ]
+  },
+  {
+    emoji: "🎤",
+    text: (name) => `Do‘stlar davrasida ${name} qanday rolda bo‘ladi?`,
+    options: [
+      "Hazil bilan kayfiyat ko‘taradi",
+      "Barchani tinglab xulosa aytadi",
+      "Yangi g‘oya o‘ylab topadi",
+      "Eng oxirida qo‘shiladi"
+    ]
+  },
+  {
+    emoji: "🚀",
+    text: (name) => `Agar vaqt mashinasi bo‘lsa, ${name} qayerga yo‘l olardi?`,
+    options: [
+      "Kelajakdagi texnologiyalarga",
+      "Tarixiy buyuk voqealarga",
+      "Eng qiziq talabalik kuniga",
+      "Tinch bir orolga"
+    ]
   }
-};
+];
 
-let currentLang = "uz";
-let zoomLevel = 1;
-let soundOn = true;
+const starsLayer = document.getElementById("starsLayer");
+const nameStep = document.getElementById("nameStep");
+const quizStep = document.getElementById("quizStep");
+const resultStep = document.getElementById("resultStep");
 
-function spawnSparkles() {
-  for (let i = 0; i < 18; i++) {
-    const dot = document.createElement("span");
-    dot.className = "sparkle";
-    const size = Math.floor(Math.random() * 5) + 3;
-    dot.style.width = `${size}px`;
-    dot.style.height = `${size}px`;
-    dot.style.left = `${Math.random() * 100}%`;
-    dot.style.top = `${Math.random() * 75}%`;
-    dot.style.animationDelay = `${(Math.random() * 3).toFixed(1)}s`;
-    skyLayer.appendChild(dot);
+const playerNameInput = document.getElementById("playerNameInput");
+const continueBtn = document.getElementById("continueBtn");
+
+const counterPill = document.getElementById("counterPill");
+const questionTitle = document.getElementById("questionTitle");
+const questionEmoji = document.getElementById("questionEmoji");
+const optionsGrid = document.getElementById("optionsGrid");
+const nextQuestionBtn = document.getElementById("nextQuestionBtn");
+
+const resultHeading = document.getElementById("resultHeading");
+const resultSummary = document.getElementById("resultSummary");
+const shareUrlInput = document.getElementById("shareUrlInput");
+const copyBtn = document.getElementById("copyBtn");
+const restartBtn = document.getElementById("restartBtn");
+
+let playerName = "Shohruh";
+let qIndex = 0;
+const answers = [];
+
+function renderStars() {
+  for (let i = 0; i < 24; i++) {
+    const star = document.createElement("span");
+    star.className = "star-dot";
+    const px = Math.floor(Math.random() * 3) + 2;
+    star.style.width = `${px}px`;
+    star.style.height = `${px}px`;
+    star.style.left = `${Math.random() * 100}%`;
+    star.style.top = `${Math.random() * 85}%`;
+    star.style.animationDelay = `${(Math.random() * 3).toFixed(1)}s`;
+    starsLayer.appendChild(star);
   }
 }
 
-function applyLang(lang) {
-  currentLang = lang;
-  const t = I18N[lang];
-  langLabel.textContent = lang.toUpperCase();
-  document.getElementById("headerTitle").textContent = t.header;
-  document.getElementById("ownerText").textContent = t.owner;
-  document.getElementById("arenaBadge").textContent = t.badge;
-  document.getElementById("arenaQuestionPreview").textContent = t.question;
-  document.getElementById("zoomHint").textContent = t.hint;
-  document.getElementById("scoreLine").textContent = t.score;
-  document.getElementById("activityNote").textContent = t.note;
-  document.getElementById("avgLine").textContent = t.avg;
-  document.getElementById("ctaSub").textContent = t.ctaSub;
-  document.getElementById("ctaBtnText").textContent = t.ctaBtn;
+function showView(target) {
+  nameStep.hidden = target !== "name";
+  quizStep.hidden = target !== "quiz";
+  resultStep.hidden = target !== "result";
 }
 
-function applyZoom() {
-  visualArena.style.transform = `scale(${zoomLevel})`;
-  visualArena.classList.toggle("zoomed", zoomLevel > 1);
+function renderQuestion() {
+  const item = QUESTIONS[qIndex % QUESTIONS.length];
+  counterPill.textContent = `SAVOL ${qIndex + 1}/${QUESTIONS.length}`;
+  questionTitle.textContent = item.text(playerName);
+  questionEmoji.textContent = item.emoji;
+  optionsGrid.innerHTML = "";
+
+  item.options.forEach((optText) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "option-card";
+    btn.textContent = optText;
+    btn.addEventListener("click", () => {
+      btn.classList.add("selected");
+      answers.push({ question: item.text(playerName), choice: optText });
+
+      setTimeout(() => {
+        if (qIndex + 1 < QUESTIONS.length) {
+          qIndex += 1;
+          renderQuestion();
+        } else {
+          finishQuiz();
+        }
+      }, 180);
+    });
+    optionsGrid.appendChild(btn);
+  });
 }
 
-zoomInBtn.addEventListener("click", (e) => {
-  e.stopPropagation();
-  zoomLevel = Math.min(1.16, Number((zoomLevel + 0.08).toFixed(2)));
-  applyZoom();
-});
+async function finishQuiz() {
+  showView("result");
+  resultHeading.textContent = `${playerName}ning Arenasi tayyor!`;
+  resultSummary.textContent = `${answers.length} ta savolga javob berildi. Endi bu havolani do‘stlaringizga yuboring!`;
 
-zoomOutBtn.addEventListener("click", (e) => {
-  e.stopPropagation();
-  zoomLevel = Math.max(1, Number((zoomLevel - 0.08).toFixed(2)));
-  applyZoom();
-});
-
-visualArena.addEventListener("dblclick", () => {
-  zoomLevel = zoomLevel > 1 ? 1 : 1.12;
-  applyZoom();
-});
-
-langBtn.addEventListener("click", () => {
-  applyLang(currentLang === "uz" ? "ru" : "uz");
-});
-
-soundBtn.addEventListener("click", () => {
-  soundOn = !soundOn;
-  soundBtn.textContent = soundOn ? "🔊" : "🔇";
-});
-
-createArenaBtn.addEventListener("click", () => {
-  creatorBox.hidden = false;
-});
-
-cancelArenaBtn.addEventListener("click", () => {
-  creatorBox.hidden = true;
-});
-
-saveArenaBtn.addEventListener("click", async () => {
-  const title = document.getElementById("customTitleInput").value.trim() || "Mening Arenam";
-  const question = document.getElementById("customQuestionInput").value.trim() || "Mening eng yaxshi jihatim qaysi?";
-
-  document.getElementById("ownerText").textContent = `${title}...`;
-  document.getElementById("arenaQuestionPreview").textContent = question;
-
+  let code = Math.random().toString(36).slice(2, 8);
   try {
     const res = await fetch("/api/arena", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ title, question, user_id: tg?.initDataUnsafe?.user?.id || null })
+      body: JSON.stringify({
+        owner_name: playerName,
+        answers,
+        user_id: tg?.initDataUnsafe?.user?.id || null
+      })
     });
-    const data = await res.json();
-    const code = data.code || data.id || Math.random().toString(36).slice(2, 8);
-    shareLinkInput.value = `https://t.me/${BOT_USERNAME}/${APP_NAME}?startapp=${code}`;
+    if (res.ok) {
+      const data = await res.json();
+      code = data.code || data.id || code;
+    }
   } catch (_) {
-    const fallbackCode = Math.random().toString(36).slice(2, 8);
-    shareLinkInput.value = `https://t.me/${BOT_USERNAME}/${APP_NAME}?startapp=${fallbackCode}`;
+    // Lokal fallback kod ishlatiladi
   }
 
-  creatorBox.hidden = true;
-  shareBox.hidden = false;
+  shareUrlInput.value = `https://t.me/${BOT_USERNAME}/${APP_NAME}?startapp=${code}`;
+}
+
+continueBtn.addEventListener("click", () => {
+  const cleaned = playerNameInput.value.trim();
+  playerName = cleaned || "Shohruh";
+  qIndex = 0;
+  answers.length = 0;
+  showView("quiz");
+  renderQuestion();
 });
 
-copyLinkBtn.addEventListener("click", async () => {
-  if (!shareLinkInput.value) return;
+nextQuestionBtn.addEventListener("click", () => {
+  qIndex = (qIndex + 1) % QUESTIONS.length;
+  renderQuestion();
+});
+
+copyBtn.addEventListener("click", async () => {
+  if (!shareUrlInput.value) return;
   try {
-    await navigator.clipboard.writeText(shareLinkInput.value);
+    await navigator.clipboard.writeText(shareUrlInput.value);
   } catch (_) {
-    shareLinkInput.select();
+    shareUrlInput.select();
     document.execCommand("copy");
   }
-  copyLinkBtn.textContent = I18N[currentLang].copied;
+  copyBtn.textContent = "Nusxalandi!";
   setTimeout(() => {
-    copyLinkBtn.textContent = "Nusxalash";
+    copyBtn.textContent = "Havolani nusxalash";
   }, 1500);
 });
 
-spawnSparkles();
-applyLang("uz");
+restartBtn.addEventListener("click", () => {
+  showView("name");
+});
+
+renderStars();
+showView("name");
