@@ -1,224 +1,167 @@
+const BOT_USERNAME = "sengavamengasavol_bot";
+const APP_NAME = "arena";
+
 const tg = window.Telegram?.WebApp;
 if (tg) {
   tg.ready();
   tg.expand();
 }
 
-// BotFather'da yaratgan bot username va Mini App short name'ini yozing
-const BOT_USERNAME = "sengavamengasavol_bot";
-const APP_NAME = "Bilarmikan arena";
+const skyLayer = document.getElementById("skyLayer");
+const visualArena = document.getElementById("visualArena");
+const zoomInBtn = document.getElementById("zoomInBtn");
+const zoomOutBtn = document.getElementById("zoomOutBtn");
+const langBtn = document.getElementById("langBtn");
+const langLabel = document.getElementById("langLabel");
+const soundBtn = document.getElementById("soundBtn");
+const createArenaBtn = document.getElementById("createArenaBtn");
+const creatorBox = document.getElementById("creatorBox");
+const cancelArenaBtn = document.getElementById("cancelArenaBtn");
+const saveArenaBtn = document.getElementById("saveArenaBtn");
+const shareBox = document.getElementById("shareBox");
+const shareLinkInput = document.getElementById("shareLinkInput");
+const copyLinkBtn = document.getElementById("copyLinkBtn");
 
-const tgUser = tg?.initDataUnsafe?.user;
-const currentTgId = String(
-  tgUser?.id ||
-    "web_" +
-      (localStorage.getItem("guest_id") ||
-        (() => {
-          const id = Math.random().toString(36).slice(2, 10);
-          localStorage.setItem("guest_id", id);
-          return id;
-        })())
-);
-const defaultName = tgUser?.first_name || "";
+const I18N = {
+  uz: {
+    header: "Bilarmikan Arena",
+    owner: "Shohruhning Arenasi...",
+    badge: "🔥 10 SAVOLLIK BELLASHUV",
+    question: "Do‘stlaring seni qanchalik yaxshi biladi?",
+    hint: "Ismlarni ko‘rish uchun ikki marta bos yoki + tugmasini bosing",
+    score: "7/10 to‘g‘ri • 140 ball • #2 o‘rin",
+    note: "Do‘stlaring javoblarini tekshirdi — natijalar yangilandi!",
+    avg: "Bu arenada o‘rtacha natija: 6.8/10 (12 kishi)",
+    ctaSub: "Endi o‘zingnikini yarat. Ko‘ramiz, seni kim yaxshiroq biladi 😉",
+    ctaBtn: "Endi sen: arenangni yarat",
+    copied: "Nusxalandi!"
+  },
+  ru: {
+    header: "Арена Знатоков",
+    owner: "Арена Шохруха...",
+    badge: "🔥 БИТВА ИЗ 10 ВОПРОСОВ",
+    question: "Насколько хорошо тебя знают друзья?",
+    hint: "Нажми дважды или используй + для увеличения",
+    score: "7/10 верно • 140 очков • #2 место",
+    note: "Друзья обновили ответы — баллы пересчитаны!",
+    avg: "Средний результат на арене: 6.8/10 (12 чел.)",
+    ctaSub: "Теперь создай свою. Посмотрим, кто знает тебя лучше 😉",
+    ctaBtn: "Теперь ты: создай свою арену",
+    copied: "Скопировано!"
+  }
+};
 
-let startCode =
-  tg?.initDataUnsafe?.start_param ||
-  new URLSearchParams(window.location.search).get("startapp") ||
-  "";
+let currentLang = "uz";
+let zoomLevel = 1;
+let soundOn = true;
 
-let currentArenaData = null;
-let selectedAnswers = [];
-
-const viewArena = document.getElementById("view-arena");
-const viewQuiz = document.getElementById("view-quiz");
-const viewCreate = document.getElementById("view-create");
-
-function showView(section) {
-  [viewArena, viewQuiz, viewCreate].forEach((el) => el.classList.add("hidden"));
-  section.classList.remove("hidden");
-}
-
-function makeShareUrl(code) {
-  return `https://t.me/${BOT_USERNAME}/${APP_NAME}?startapp=${code}`;
-}
-
-function shareLink(code, messageText) {
-  const url = makeShareUrl(code);
-  const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(messageText)}`;
-  if (tg?.openTelegramLink) {
-    tg.openTelegramLink(shareUrl);
-  } else {
-    window.open(shareUrl, "_blank");
+function spawnSparkles() {
+  for (let i = 0; i < 18; i++) {
+    const dot = document.createElement("span");
+    dot.className = "sparkle";
+    const size = Math.floor(Math.random() * 5) + 3;
+    dot.style.width = `${size}px`;
+    dot.style.height = `${size}px`;
+    dot.style.left = `${Math.random() * 100}%`;
+    dot.style.top = `${Math.random() * 75}%`;
+    dot.style.animationDelay = `${(Math.random() * 3).toFixed(1)}s`;
+    skyLayer.appendChild(dot);
   }
 }
 
-async function loadArena(code) {
-  const res = await fetch(`/api/arena/${encodeURIComponent(code)}`);
-  if (!res.ok) {
-    showCreateView();
-    return;
-  }
-
-  currentArenaData = await res.json();
-  document.getElementById("arena-title").textContent = `${currentArenaData.owner_name}ning cho'qqisi`;
-
-  const listEl = document.getElementById("leaders-list");
-  listEl.innerHTML = "";
-
-  if (!currentArenaData.leaders.length) {
-    listEl.innerHTML = `<div class="leader-item"><span>Hali hech kim javob bermagan. Birinchi bo'l!</span></div>`;
-  } else {
-    currentArenaData.leaders.forEach((item, index) => {
-      const div = document.createElement("div");
-      div.className = "leader-item" + (index === 0 ? " top-one" : "");
-      const medal = index === 0 ? "👑" : `#${index + 1}`;
-      div.innerHTML = `
-        <span>${medal} ${item.player_name}</span>
-        <span>${item.score}/${item.total}</span>
-      `;
-      listEl.appendChild(div);
-    });
-  }
-
-  showView(viewArena);
+function applyLang(lang) {
+  currentLang = lang;
+  const t = I18N[lang];
+  langLabel.textContent = lang.toUpperCase();
+  document.getElementById("headerTitle").textContent = t.header;
+  document.getElementById("ownerText").textContent = t.owner;
+  document.getElementById("arenaBadge").textContent = t.badge;
+  document.getElementById("arenaQuestionPreview").textContent = t.question;
+  document.getElementById("zoomHint").textContent = t.hint;
+  document.getElementById("scoreLine").textContent = t.score;
+  document.getElementById("activityNote").textContent = t.note;
+  document.getElementById("avgLine").textContent = t.avg;
+  document.getElementById("ctaSub").textContent = t.ctaSub;
+  document.getElementById("ctaBtnText").textContent = t.ctaBtn;
 }
 
-function openQuiz() {
-  if (!currentArenaData) return;
-  selectedAnswers = currentArenaData.questions.map(() => -1);
-
-  const wrap = document.getElementById("quiz-questions");
-  wrap.innerHTML = "";
-
-  currentArenaData.questions.forEach((q, qIdx) => {
-    const block = document.createElement("div");
-    block.className = "q-block";
-    block.innerHTML = `<div class="label">${qIdx + 1}. ${q.question_text}</div>`;
-
-    q.options.forEach((optText, oIdx) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "option-btn";
-      btn.textContent = optText;
-      btn.onclick = () => {
-        selectedAnswers[qIdx] = oIdx;
-        block.querySelectorAll(".option-btn").forEach((b) => b.classList.remove("selected"));
-        btn.classList.add("selected");
-      };
-      block.appendChild(btn);
-    });
-
-    wrap.appendChild(block);
-  });
-
-  showView(viewQuiz);
+function applyZoom() {
+  visualArena.style.transform = `scale(${zoomLevel})`;
+  visualArena.classList.toggle("zoomed", zoomLevel > 1);
 }
 
-async function submitQuiz() {
-  const name = tgUser?.first_name || prompt("Ismingni kiriting:") || "Do'st";
-
-  const res = await fetch(`/api/arena/${encodeURIComponent(startCode)}/submit`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      player_tg_id: currentTgId,
-      player_name: name,
-      selected_indices: selectedAnswers,
-    }),
-  });
-
-  const data = await res.json();
-  alert(`Natijangiz: ${data.score} / ${data.total} to'g'ri!`);
-  await loadArena(startCode);
-}
-
-function addQuestionBlock(qText = "", o1 = "", o2 = "", o3 = "", correctIdx = 0) {
-  const wrap = document.getElementById("create-questions");
-  const idx = wrap.children.length + 1;
-
-  const div = document.createElement("div");
-  div.className = "q-block";
-  div.innerHTML = `
-    <label class="label">Savol #${idx}</label>
-    <input type="text" class="new-q" value="${qText}" placeholder="Masalan: Eng yaxshi ko'rgan taomim?" />
-    <input type="text" class="new-o1" value="${o1}" placeholder="1-variant (masalan: Osh)" />
-    <input type="text" class="new-o2" value="${o2}" placeholder="2-variant (masalan: Manti)" />
-    <input type="text" class="new-o3" value="${o3}" placeholder="3-variant (masalan: Lag'mon)" />
-    <label class="label">To'g'ri javob qaysi?</label>
-    <select class="new-correct">
-      <option value="0" ${correctIdx === 0 ? "selected" : ""}>1-variant</option>
-      <option value="1" ${correctIdx === 1 ? "selected" : ""}>2-variant</option>
-      <option value="2" ${correctIdx === 2 ? "selected" : ""}>3-variant</option>
-    </select>
-  `;
-  wrap.appendChild(div);
-}
-
-function showCreateView() {
-  document.getElementById("owner-name").value = defaultName;
-  const wrap = document.getElementById("create-questions");
-  if (!wrap.children.length) {
-    addQuestionBlock("Eng yaxshi ko'rgan taomim?", "Osh", "Manti", "Shashlik", 0);
-    addQuestionBlock("Qaysi vaqtda uxlayman?", "23:00 da", "01:00 dan keyin", "21:00 da", 1);
-    addQuestionBlock("Eng yoqtirgan ichimligim?", "Choy", "Kofe", "Sharbat", 0);
-  }
-  showView(viewCreate);
-}
-
-async function createArena() {
-  const ownerName = document.getElementById("owner-name").value;
-  const blocks = [...document.querySelectorAll("#create-questions .q-block")];
-
-  const questions = blocks.map((b) => ({
-    question_text: b.querySelector(".new-q").value,
-    opt1: b.querySelector(".new-o1").value,
-    opt2: b.querySelector(".new-o2").value,
-    opt3: b.querySelector(".new-o3").value,
-    correct_idx: Number(b.querySelector(".new-correct").value),
-  }));
-
-  const res = await fetch("/api/arena", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      owner_tg_id: currentTgId,
-      owner_name: ownerName,
-      questions,
-    }),
-  });
-
-  const data = await res.json();
-  if (!res.ok) {
-    alert(data.detail || "Xatolik yuz berdi");
-    return;
-  }
-
-  const link = makeShareUrl(data.code);
-  document.getElementById("share-link-input").value = link;
-  document.getElementById("created-result").classList.remove("hidden");
-
-  document.getElementById("btn-send-telegram").onclick = () => {
-    shareLink(data.code, "Mening cho'qqimga kir va kim eng ko'p topishini sinab ko'r!");
-  };
-}
-
-document.getElementById("btn-start-quiz").addEventListener("click", openQuiz);
-document.getElementById("btn-submit-quiz").addEventListener("click", submitQuiz);
-document.getElementById("btn-back-arena").addEventListener("click", () => showView(viewArena));
-document.getElementById("btn-share-arena").addEventListener("click", () => {
-  if (currentArenaData) {
-    shareLink(currentArenaData.code, `${currentArenaData.owner_name}ning cho'qqisiga kir va eng tepaga chiq!`);
-  }
+zoomInBtn.addEventListener("click", (e) => {
+  e.stopPropagation();
+  zoomLevel = Math.min(1.16, Number((zoomLevel + 0.08).toFixed(2)));
+  applyZoom();
 });
-document.getElementById("btn-make-mine").addEventListener("click", () => {
-  startCode = "";
-  showCreateView();
-});
-document.getElementById("btn-add-question").addEventListener("click", () => addQuestionBlock());
-document.getElementById("btn-create-submit").addEventListener("click", createArena);
 
-if (startCode) {
-  loadArena(startCode);
-} else {
-  showCreateView();
-}
+zoomOutBtn.addEventListener("click", (e) => {
+  e.stopPropagation();
+  zoomLevel = Math.max(1, Number((zoomLevel - 0.08).toFixed(2)));
+  applyZoom();
+});
+
+visualArena.addEventListener("dblclick", () => {
+  zoomLevel = zoomLevel > 1 ? 1 : 1.12;
+  applyZoom();
+});
+
+langBtn.addEventListener("click", () => {
+  applyLang(currentLang === "uz" ? "ru" : "uz");
+});
+
+soundBtn.addEventListener("click", () => {
+  soundOn = !soundOn;
+  soundBtn.textContent = soundOn ? "🔊" : "🔇";
+});
+
+createArenaBtn.addEventListener("click", () => {
+  creatorBox.hidden = false;
+});
+
+cancelArenaBtn.addEventListener("click", () => {
+  creatorBox.hidden = true;
+});
+
+saveArenaBtn.addEventListener("click", async () => {
+  const title = document.getElementById("customTitleInput").value.trim() || "Mening Arenam";
+  const question = document.getElementById("customQuestionInput").value.trim() || "Mening eng yaxshi jihatim qaysi?";
+
+  document.getElementById("ownerText").textContent = `${title}...`;
+  document.getElementById("arenaQuestionPreview").textContent = question;
+
+  try {
+    const res = await fetch("/api/arena", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ title, question, user_id: tg?.initDataUnsafe?.user?.id || null })
+    });
+    const data = await res.json();
+    const code = data.code || data.id || Math.random().toString(36).slice(2, 8);
+    shareLinkInput.value = `https://t.me/${BOT_USERNAME}/${APP_NAME}?startapp=${code}`;
+  } catch (_) {
+    const fallbackCode = Math.random().toString(36).slice(2, 8);
+    shareLinkInput.value = `https://t.me/${BOT_USERNAME}/${APP_NAME}?startapp=${fallbackCode}`;
+  }
+
+  creatorBox.hidden = true;
+  shareBox.hidden = false;
+});
+
+copyLinkBtn.addEventListener("click", async () => {
+  if (!shareLinkInput.value) return;
+  try {
+    await navigator.clipboard.writeText(shareLinkInput.value);
+  } catch (_) {
+    shareLinkInput.select();
+    document.execCommand("copy");
+  }
+  copyLinkBtn.textContent = I18N[currentLang].copied;
+  setTimeout(() => {
+    copyLinkBtn.textContent = "Nusxalash";
+  }, 1500);
+});
+
+spawnSparkles();
+applyLang("uz");
