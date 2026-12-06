@@ -8,67 +8,90 @@
   <link rel="stylesheet" href="/static/style.css" />
 </head>
 <body>
-  <div class="app-shell">
-    <div class="sky-layer" id="skyLayer"></div>
+  <div class="arena-phone">
+    <!-- Yuqori tungi osmon + archa sahnasi -->
+    <section class="night-stage">
+      <div class="stars-layer" id="starsLayer"></div>
+      <div class="moon-crescent">🌙</div>
 
-    <header class="top-bar">
-      <div class="lang-pill" id="langBtn" title="Tilni almashtirish">🌐 <span id="langLabel">UZ</span></div>
-      <div class="brand-title" id="headerTitle">Bilarmikan Arena</div>
-      <button class="sound-btn" id="soundBtn" type="button" aria-label="Ovoz">🔊</button>
-    </header>
+      <!-- Chiroyli ko'p qavatli archa -->
+      <svg class="pine-tree" viewBox="0 0 220 230" xmlns="http://www.w3.org/2000/svg" aria-label="Archa">
+        <polygon points="110,12 103,26 117,26" fill="#fbbf24" />
+        <rect x="94" y="196" width="32" height="24" rx="5" fill="#d97706" stroke="#92400e" stroke-width="2" />
+        <polygon points="110,28 56,92 164,92" fill="#15803d" />
+        <polygon points="110,28 110,92 164,92" fill="#166534" opacity="0.55" />
+        <polygon points="110,68 42,142 178,142" fill="#15803d" />
+        <polygon points="110,68 110,142 178,142" fill="#166534" opacity="0.55" />
+        <polygon points="110,112 28,196 192,196" fill="#15803d" />
+        <polygon points="110,112 110,196 192,196" fill="#166534" opacity="0.55" />
+        <!-- Bezak chiroqchalar -->
+        <circle cx="92" cy="76" r="4.5" fill="#fde047" />
+        <circle cx="128" cy="82" r="4.5" fill="#f87171" />
+        <circle cx="76" cy="126" r="4.5" fill="#38bdf8" />
+        <circle cx="112" cy="118" r="4.5" fill="#fb923c" />
+        <circle cx="144" cy="130" r="4.5" fill="#f472b6" />
+        <circle cx="64" cy="176" r="4.5" fill="#facc15" />
+        <circle cx="102" cy="168" r="4.5" fill="#4ade80" />
+        <circle cx="154" cy="178" r="4.5" fill="#60a5fa" />
+      </svg>
+    </section>
 
-    <main class="stage-wrap">
-      <div class="owner-banner" id="ownerBanner">
-        <span id="ownerText">Shohruhning Arenasi...</span>
-      </div>
-
-      <div class="visual-arena" id="visualArena" title="Kattalashtirish uchun ikki marta bosing">
-        <div class="glow-orb"></div>
-        <div class="arena-badge" id="arenaBadge">🔥 10 SAVOLLIK BELLASHUV</div>
-        <div class="center-trophy" id="centerTrophy">🏆</div>
-        <div class="arena-question-preview" id="arenaQuestionPreview">
-          Do‘stlaring seni qanchalik yaxshi biladi?
-        </div>
-
-        <div class="zoom-hint" id="zoomHint">
-          Ismlarni ko‘rish uchun ikki marta bos yoki + tugmasini bosing
-        </div>
-
-        <div class="zoom-controls">
-          <button type="button" class="zoom-btn" id="zoomInBtn">+</button>
-          <button type="button" class="zoom-btn" id="zoomOutBtn">−</button>
-        </div>
-      </div>
-
-      <section class="stats-card">
-        <div class="score-line" id="scoreLine">7/10 to‘g‘ri • 140 ball • #2 o‘rin</div>
-        <div class="activity-note" id="activityNote">
-          Do‘stlaring javoblarini tekshirdi — natijalar yangilandi!
-        </div>
-        <div class="avg-line" id="avgLine">Bu arenada o‘rtacha natija: 6.8/10 (12 kishi)</div>
-
-        <div class="cta-sub" id="ctaSub">Endi o‘zingnikini yarat. Ko‘ramiz, seni kim yaxshiroq biladi 😉</div>
-        <button type="button" class="cta-gold-btn" id="createArenaBtn">
-          <span id="ctaBtnText">Endi sen: arenangni yarat</span> ✨
+    <!-- Pastki krem-sariq panel -->
+    <section class="cream-sheet">
+      <!-- 1-BOSQICH: Ism kiritish -->
+      <div class="step-view" id="nameStep">
+        <h1 class="prompt-heading">Arenangda qanday ism tursin?</h1>
+        <input
+          type="text"
+          id="playerNameInput"
+          class="name-input"
+          value="Shohruh"
+          maxlength="28"
+          placeholder="Ismingizni kiriting..."
+        />
+        <button type="button" id="continueBtn" class="gold-continue-btn">
+          Davom
         </button>
+      </div>
 
-        <div class="creator-modal" id="creatorBox" hidden>
-          <input type="text" id="customTitleInput" placeholder="Arenang nomi (masalan: Shohruhni kim yaxshi biladi?)" />
-          <input type="text" id="customQuestionInput" placeholder="1-savol (masalan: Mening eng sevimli mashg‘ulotim nima?)" />
-          <div class="creator-actions">
-            <button type="button" class="save-btn" id="saveArenaBtn">Saqlash va ulashish</button>
-            <button type="button" class="cancel-btn" id="cancelArenaBtn">Yopish</button>
-          </div>
+      <!-- 2-BOSQICH: Savol va 2x2 javob kartalari -->
+      <div class="step-view" id="quizStep" hidden>
+        <div class="counter-pill" id="counterPill">SAVOL 1/10</div>
+
+        <h2 class="question-title" id="questionTitle">
+          Agar bir kunga o‘qituvchi bo‘lsa, Shohruh...
+        </h2>
+        <div class="question-emoji" id="questionEmoji">📚</div>
+
+        <div class="options-grid" id="optionsGrid"></div>
+
+        <p class="helper-caption">Rostini ayt. Do‘stlaring topishi kerak :)</p>
+        <button type="button" id="nextQuestionBtn" class="link-action-btn">
+          Boshqa savol
+        </button>
+      </div>
+
+      <!-- 3-BOSQICH: Natija va ulashish -->
+      <div class="step-view" id="resultStep" hidden>
+        <div class="counter-pill" id="resultPill">TAYYOR</div>
+        <h2 class="question-title" id="resultHeading">Shohruhning Arenasi tayyor!</h2>
+        <p class="result-summary" id="resultSummary">
+          Tanlangan javoblar saqlandi. Havolani do‘stlaringizga yuboring!
+        </p>
+
+        <div class="share-box">
+          <input type="text" id="shareUrlInput" class="name-input share-input" readonly />
+          <button type="button" id="copyBtn" class="gold-continue-btn copy-btn">
+            Havolani nusxalash
+          </button>
+          <button type="button" id="restartBtn" class="link-action-btn">
+            Boshidan boshlash
+          </button>
         </div>
+      </div>
+    </section>
 
-        <div class="share-result-box" id="shareBox" hidden>
-          <input type="text" id="shareLinkInput" readonly />
-          <button type="button" class="copy-btn" id="copyLinkBtn">Nusxalash</button>
-        </div>
-      </section>
-    </main>
-
-    <footer class="bot-footer">@sengavamengasavol_bot</footer>
+    <footer class="bottom-brand">@sengavamengasavol_bot</footer>
   </div>
 
   <script src="/static/app.js"></script>
