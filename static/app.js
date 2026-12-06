@@ -5,8 +5,8 @@ if (tg) {
 }
 
 // BotFather'da yaratgan bot username va Mini App short name'ini yozing
-const BOT_USERNAME = "sizning_bot_username";
-const APP_NAME = "app";
+const BOT_USERNAME = "sengavamengasavol_bot";
+const APP_NAME = "Bilarmikan arena";
 
 const tgUser = tg?.initDataUnsafe?.user;
 const currentTgId = String(
